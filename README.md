@@ -7,19 +7,23 @@ JavaScript. There is no build step or external npm dependency.
 
 1. On GitHub, open `lessons/<student-name>/` (create the folder if needed).
 2. Choose **Add file** or **Upload files** and add a self-contained HTML lesson.
-   Name it `YYYY-MM-DD_lesson-name.html`, for example
-   `2026-01-12_past-simple.html`.
+   Any `.html` filename is indexed. For example, use `001_topic.html`,
+   `002-grammar.html`, or `past-simple.html`. A leading number sorts lessons
+   numerically; other filenames sort naturally.
 3. Commit the change to `main`.
 
 GitHub Actions discovers student folders and lessons and updates the generated
 `js/data.js` index automatically. A lesson's title comes from its HTML `<title>`
-when present, otherwise from its filename. If the filename has no date prefix,
-the index uses the UTC date when it runs.
+when present, otherwise from its filename. To set a lesson date, add
+`<meta name="lesson-date" content="YYYY-MM-DD">` in the HTML `<head>`. Without
+that metadata, the index uses the file's latest Git commit date, falling back
+to its filesystem modification date when Git history is unavailable.
 
-Students enter their folder name (or the name with spaces) on the home page.
-The hub matches it without regard to case and remembers the last student on
-that device. A student dashboard can also be opened directly with
-`#u=<student-slug>`.
+Students enter their folder name on the home page; there is no public student
+directory. Matching ignores case, spaces, and hyphens. Optional login aliases
+can be mapped to folder slugs in the `aliases` object in
+`scripts/generate-index.js`. The hub remembers the last student on that device.
+A dashboard can also be opened directly with `#u=<student-slug>`.
 
 To publish, enable GitHub Pages for the branch and folder containing
 `index.html` (usually the root of `main`). All paths are relative for

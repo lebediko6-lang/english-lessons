@@ -23,3 +23,4 @@ const STUDENTS = {
     ]
   }
 };
+const STUDENT_ALIASES = {};

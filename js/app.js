@@ -1,5 +1,6 @@
 (() => {
   const STUDENT_STORAGE_KEY = "english-lessons-student";
+  const LAST_LESSON_STORAGE_PREFIX = "english-lessons-last-lesson:";
   const THEME_STORAGE_KEY = "english-lessons-theme";
   const landing = document.querySelector("#landing");
   const dashboard = document.querySelector("#dashboard");
@@ -7,10 +8,21 @@
   const studentInput = document.querySelector("#student-input");
   const landingMessage = document.querySelector("#landing-message");
   const themeToggle = document.querySelector("#theme-toggle");
+  const continueLastButton = document.querySelector("#continue-last-lesson");
   const progressKey = (slug, lessonId) => `${slug}:${lessonId}`;
+  const lastLessonKey = (slug) => `${LAST_LESSON_STORAGE_PREFIX}${slug}`;
 
-  function normalizeSlug(value) {
-    return value.trim().toLowerCase().replace(/\s+/g, "-");
+  function normalizeLookup(value) {
+    return value.trim().toLowerCase().replace(/[\s-]+/g, "");
+  }
+
+  function resolveStudentSlug(value) {
+    const lookup = normalizeLookup(value);
+    if (!lookup) return null;
+    const alias = STUDENT_ALIASES[lookup];
+    if (alias && STUDENTS[alias]) return alias;
+    const matches = Object.keys(STUDENTS).filter((slug) => normalizeLookup(slug) === lookup);
+    return matches.length === 1 ? matches[0] : null;
   }
 
   function readProgress(slug, lessonId) {
@@ -80,6 +92,19 @@
     document.querySelector(".progress-track").setAttribute("aria-valuenow", String(percent));
     document.querySelector("#progress-fill").style.width = `${percent}%`;
 
+    const lastLessonId = localStorage.getItem(lastLessonKey(slug));
+    const lastLesson = lessons.find(({ id }) => id === lastLessonId);
+    continueLastButton.hidden = !lastLesson;
+    if (lastLesson) {
+      continueLastButton.textContent = `Continue last lesson: ${lastLesson.title}`;
+      continueLastButton.onclick = () => {
+        location.hash = `u=${encodeURIComponent(slug)}&lesson=${encodeURIComponent(lastLesson.id)}`;
+      };
+    } else {
+      if (lastLessonId) localStorage.removeItem(lastLessonKey(slug));
+      continueLastButton.onclick = null;
+    }
+
     const lessonList = document.querySelector("#lesson-list");
     lessonList.replaceChildren();
     lessons.forEach((lesson, index) => {
@@ -109,6 +134,7 @@
       return;
     }
 
+    localStorage.setItem(lastLessonKey(slug), lessonId);
     document.querySelector("#viewer-title").textContent = lesson.title;
     const frame = document.querySelector("#lesson-frame");
     frame.title = lesson.title;
@@ -132,12 +158,12 @@
   function renderRoute() {
     const { slug: requestedSlug, lessonId } = readRoute();
     if (!requestedSlug && !lessonId) {
-      const savedSlug = localStorage.getItem(STUDENT_STORAGE_KEY);
-      if (savedSlug && STUDENTS[savedSlug]) {
+      const savedSlug = resolveStudentSlug(localStorage.getItem(STUDENT_STORAGE_KEY) || "");
+      if (savedSlug) {
         location.hash = `u=${encodeURIComponent(savedSlug)}`;
         return;
       }
-      if (savedSlug) localStorage.removeItem(STUDENT_STORAGE_KEY);
+      if (localStorage.getItem(STUDENT_STORAGE_KEY)) localStorage.removeItem(STUDENT_STORAGE_KEY);
       showLanding();
       return;
     }
@@ -146,9 +172,8 @@
       return;
     }
 
-    const slug = normalizeSlug(requestedSlug);
-    const student = STUDENTS[slug];
-    if (!student) {
+    const slug = resolveStudentSlug(requestedSlug);
+    if (!slug) {
       showLanding("We couldn't find that student. Check the name and try again.");
       return;
     }
@@ -163,8 +188,8 @@
 
   document.querySelector("#student-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const slug = normalizeSlug(studentInput.value);
-    if (!STUDENTS[slug]) {
+    const slug = resolveStudentSlug(studentInput.value);
+    if (!slug) {
       landingMessage.textContent = "We couldn't find that student. Check the name and try again.";
       return;
     }
@@ -178,7 +203,8 @@
 
   document.querySelector("#back-to-dashboard").addEventListener("click", () => {
     const { slug } = readRoute();
-    location.hash = `u=${encodeURIComponent(normalizeSlug(slug || ""))}`;
+    const canonicalSlug = resolveStudentSlug(slug || "");
+    if (canonicalSlug) location.hash = `u=${encodeURIComponent(canonicalSlug)}`;
   });
 
   themeToggle.addEventListener("click", () => {

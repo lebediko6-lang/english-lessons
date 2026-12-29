@@ -203,6 +203,11 @@ h1 {
   margin-bottom: 24px;
 }
 
+.continue-last-button {
+  display: block;
+  margin: -8px 0 20px;
+}
+
 .progress-panel {
   padding: 20px 22px;
 }
