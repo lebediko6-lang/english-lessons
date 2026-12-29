@@ -1,0 +1,381 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --page: #f5f7fb;
+  --surface: #fff;
+  --ink: #17233c;
+  --muted: #66738a;
+  --line: #e4e9f2;
+  --blue: #4263eb;
+  --blue-dark: #3451cf;
+  --track: #edf0f6;
+  --secondary-surface: #f5f7ff;
+  --secondary-border: #dce4f5;
+  color: var(--ink);
+  background: var(--page);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111827;
+  --surface: #1d2738;
+  --ink: #edf2fb;
+  --muted: #a7b3c7;
+  --line: #344156;
+  --blue: #8096ff;
+  --blue-dark: #a1b0ff;
+  --track: #344156;
+  --secondary-surface: #26334c;
+  --secondary-border: #415276;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.landing {
+  width: min(100% - 32px, 520px);
+  margin: clamp(48px, 14vh, 140px) auto;
+  padding: clamp(28px, 6vw, 48px);
+}
+
+.panel,
+.progress-panel,
+.lesson-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(34 54 94 / 5%);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--blue);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.intro {
+  margin: 12px 0 28px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+#student-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.token-row {
+  display: flex;
+  gap: 10px;
+}
+
+.token-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+}
+
+.token-row input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(66 99 235 / 14%);
+}
+
+.button {
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.button-primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: var(--blue-dark);
+}
+
+.button-secondary {
+  border-color: var(--secondary-border);
+  background: var(--secondary-surface);
+  color: var(--blue-dark);
+}
+
+.button-secondary:hover {
+  border-color: var(--blue);
+}
+
+.button-text {
+  background: transparent;
+  color: var(--muted);
+}
+
+.button-text:hover {
+  background: var(--secondary-surface);
+  color: var(--ink);
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 14px 0 0;
+  color: #d34552;
+  font-size: 0.9rem;
+}
+
+.dashboard {
+  min-height: 100vh;
+}
+
+.dashboard-header {
+  display: flex;
+  height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(24px, calc((100% - 960px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.brand {
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+
+.dashboard-content {
+  width: min(100% - 40px, 800px);
+  margin: 56px auto 80px;
+}
+
+.dashboard-content .intro {
+  margin-bottom: 24px;
+}
+
+.progress-panel {
+  padding: 20px 22px;
+}
+
+.progress-copy {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+#progress-percent {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--track);
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), #7591ff);
+  transition: width 180ms ease;
+}
+
+.lesson-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.lesson-card {
+  display: flex;
+  min-height: 170px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  text-align: left;
+  color: inherit;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.lesson-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+}
+
+.lesson-number {
+  margin-bottom: 12px;
+  color: var(--blue);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lesson-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.lesson-card time {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.lesson-card .lesson-status {
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--blue-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.viewer {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.viewer-header {
+  z-index: 1;
+  display: grid;
+  min-height: 64px;
+  grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px max(16px, calc((100% - 1200px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.viewer-header h1 {
+  overflow: hidden;
+  font-size: 1rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.back-button {
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.done-button {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+#lesson-frame {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  border: 0;
+}
+
+body:has(.viewer:not([hidden])) {
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .token-row {
+    flex-direction: column;
+  }
+
+  .dashboard-header {
+    height: auto;
+    min-height: 60px;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .header-actions {
+    gap: 0;
+  }
+
+  .header-actions .button {
+    padding: 8px;
+    font-size: 0.78rem;
+  }
+
+  .dashboard-content {
+    margin-top: 38px;
+  }
+
+  .viewer-header {
+    min-height: 60px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .viewer-header .button {
+    padding: 8px;
+    font-size: 0.8rem;
+  }
+
+  .viewer-header h1 {
+    font-size: 0.9rem;
+  }
+}

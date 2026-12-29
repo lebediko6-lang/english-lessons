@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Everyday vocabulary: around town</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; color: #17233c; background: #f5f7fb; }
+      * { box-sizing: border-box; }
+      body { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; line-height: 1.65; }
+      main { padding: clamp(22px, 5vw, 40px); border: 1px solid #e4e9f2; border-radius: 16px; background: white; }
+      .eyebrow { color: #4263eb; font-size: .75rem; font-weight: 750; letter-spacing: .12em; }
+      h1 { margin: 8px 0 12px; line-height: 1.2; letter-spacing: -.03em; }
+      .word-list { padding-left: 22px; }
+      .question { margin: 24px 0; }
+      label { display: block; margin: 8px 0; }
+      button { padding: 10px 16px; border: 0; border-radius: 8px; background: #4263eb; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+      #result { min-height: 1.5em; font-weight: 650; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">VOCABULARY · 5 MIN</p>
+      <h1>Everyday vocabulary: around town</h1>
+      <p>Here are a few useful places you might find in a neighborhood:</p>
+      <ul class="word-list">
+        <li><strong>Bakery</strong> — a shop that sells bread and cakes.</li>
+        <li><strong>Pharmacy</strong> — a shop where you can get medicine.</li>
+        <li><strong>Crossroads</strong> — a place where two roads meet.</li>
+      </ul>
+      <h2>Quick check</h2>
+      <form id="quiz">
+        <fieldset class="question">
+          <legend>Where would you go to buy medicine?</legend>
+          <label><input type="radio" name="answer" value="wrong" required> A bakery</label>
+          <label><input type="radio" name="answer" value="correct"> A pharmacy</label>
+          <label><input type="radio" name="answer" value="wrong"> A crossroads</label>
+        </fieldset>
+        <button type="submit">Check answer</button>
+      </form>
+      <p id="result" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      document.querySelector("#quiz").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const answer = new FormData(event.currentTarget).get("answer");
+        document.querySelector("#result").textContent =
+          answer === "correct" ? "Correct! A pharmacy sells medicine." : "Not quite. A pharmacy is where you get medicine.";
+      });
+    </script>
+  </body>
+</html>

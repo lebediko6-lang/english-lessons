@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>English Lessons</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script src="./js/data.js" defer></script>
+    <script src="./js/app.js" defer></script>
+  </head>
+  <body>
+    <main id="app">
+      <section id="landing" class="landing panel" aria-labelledby="landing-title" hidden>
+        <p class="eyebrow">YOUR LEARNING SPACE</p>
+        <h1 id="landing-title">English, at your pace.</h1>
+        <p class="intro">Enter your name or student folder name to see your lessons.</p>
+        <form id="student-form">
+          <label for="student-input">Student name</label>
+          <div class="token-row">
+            <input id="student-input" name="student" autocomplete="name"
+              placeholder="For example, Alex Morgan" required>
+            <button class="button button-primary" type="submit">Continue</button>
+          </div>
+        </form>
+        <p id="landing-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="dashboard" class="dashboard" aria-labelledby="student-name" hidden>
+        <header class="dashboard-header">
+          <a class="brand" href="./" aria-label="English Lessons home">English Lessons</a>
+          <div class="header-actions">
+            <button id="theme-toggle" class="button button-text" type="button"
+              aria-pressed="false">Dark mode</button>
+            <button id="switch-student" class="button button-text" type="button">Switch student</button>
+          </div>
+        </header>
+        <div class="dashboard-content">
+          <p class="eyebrow">YOUR DASHBOARD</p>
+          <h1 id="student-name"></h1>
+          <p class="intro">Your lessons, in order.</p>
+          <section class="progress-panel" aria-label="Lesson progress">
+            <div class="progress-copy">
+              <span id="progress-count"></span>
+              <span id="progress-percent"></span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Lessons completed"
+              aria-valuemin="0" aria-valuemax="100">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </section>
+          <div id="lesson-list" class="lesson-list"></div>
+        </div>
+      </section>
+
+      <section id="viewer" class="viewer" aria-label="Lesson viewer" hidden>
+        <header class="viewer-header">
+          <button id="back-to-dashboard" class="button button-text back-button" type="button">
+            <span aria-hidden="true">←</span> Dashboard
+          </button>
+          <h1 id="viewer-title"></h1>
+          <button id="mark-done" class="button button-secondary done-button" type="button"
+            aria-pressed="false">Mark as done</button>
+        </header>
+        <iframe id="lesson-frame" title="English lesson"></iframe>
+      </section>
+    </main>
+  </body>
+</html>

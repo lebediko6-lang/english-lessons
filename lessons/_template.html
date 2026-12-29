@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lesson template</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; color: #17233c; background: #f5f7fb; }
+      * { box-sizing: border-box; }
+      body { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; line-height: 1.65; }
+      main { padding: clamp(22px, 5vw, 40px); border: 1px solid #e4e9f2; border-radius: 16px; background: white; }
+      h1 { margin-top: 0; line-height: 1.2; letter-spacing: -.03em; }
+      .question { margin: 24px 0; }
+      label { display: block; margin: 8px 0; }
+      button { padding: 10px 16px; border: 0; border-radius: 8px; background: #4263eb; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+      #result { min-height: 1.5em; font-weight: 650; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>LESSON</p>
+      <h1>Lesson title</h1>
+      <p>Introduce the topic and give learners a short explanation.</p>
+      <form id="quiz">
+        <fieldset class="question">
+          <legend>Add a short multiple-choice question.</legend>
+          <label><input type="radio" name="answer" value="wrong" required> One possible answer</label>
+          <label><input type="radio" name="answer" value="correct"> The correct answer</label>
+          <label><input type="radio" name="answer" value="wrong"> Another possible answer</label>
+        </fieldset>
+        <button type="submit">Check answer</button>
+      </form>
+      <p id="result" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      document.querySelector("#quiz").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const answer = new FormData(event.currentTarget).get("answer");
+        document.querySelector("#result").textContent =
+          answer === "correct" ? "Correct! Well done." : "Not quite. Try again.";
+      });
+    </script>
+  </body>
+</html>

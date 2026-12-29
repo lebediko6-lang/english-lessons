@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Present simple: everyday routines</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; color: #17233c; background: #f5f7fb; }
+      * { box-sizing: border-box; }
+      body { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; line-height: 1.65; }
+      main { padding: clamp(22px, 5vw, 40px); border: 1px solid #e4e9f2; border-radius: 16px; background: white; }
+      .eyebrow { color: #4263eb; font-size: .75rem; font-weight: 750; letter-spacing: .12em; }
+      h1 { margin: 8px 0 12px; line-height: 1.2; letter-spacing: -.03em; }
+      .example { padding: 14px 18px; border-left: 3px solid #4263eb; background: #f5f7ff; }
+      .question { margin: 24px 0; }
+      label { display: block; margin: 8px 0; }
+      button { padding: 10px 16px; border: 0; border-radius: 8px; background: #4263eb; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+      #result { min-height: 1.5em; font-weight: 650; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">GRAMMAR · 5 MIN</p>
+      <h1>Present simple: everyday routines</h1>
+      <p>Use the present simple to talk about habits and things that happen regularly.</p>
+      <p class="example"><strong>Remember:</strong> Add <em>-s</em> to the verb with he, she, or it.<br>
+        I walk to work. · She walks to work.</p>
+      <h2>Quick check</h2>
+      <form id="quiz">
+        <fieldset class="question">
+          <legend>Choose the correct sentence.</legend>
+          <label><input type="radio" name="answer" value="wrong" required> Mia work in a café.</label>
+          <label><input type="radio" name="answer" value="correct"> Mia works in a café.</label>
+          <label><input type="radio" name="answer" value="wrong"> Mia working in a café.</label>
+        </fieldset>
+        <button type="submit">Check answer</button>
+      </form>
+      <p id="result" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      document.querySelector("#quiz").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const answer = new FormData(event.currentTarget).get("answer");
+        document.querySelector("#result").textContent =
+          answer === "correct" ? "Correct! She works — nice job." : "Not quite. Remember the -s with she.";
+      });
+    </script>
+  </body>
+</html>
