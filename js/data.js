@@ -36,6 +36,13 @@ const STUDENTS = {
   },
   "vlada": {
     "name": "Vlada",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "2026-12-29_lesson-1",
+        "title": "Vlada's holiday quest: Grammar, Chunks & Thinking Lab",
+        "date": "2026-12-29",
+        "path": "./lessons/vlada/2026-12-29_lesson-1.html"
+      }
+    ]
   }
 };

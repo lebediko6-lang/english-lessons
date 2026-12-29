@@ -20,6 +20,25 @@ function titleFromFilename(filename) {
     .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
+function decodeHtmlEntities(value) {
+  const namedEntities = {
+    amp: "&",
+    apos: "'",
+    gt: ">",
+    lt: "<",
+    nbsp: " ",
+    quot: "\"",
+  };
+  return value.replace(/&(?:amp|apos|gt|lt|nbsp|quot|#\d+|#x[\da-f]+);/gi, (entity) => {
+    const code = entity.slice(1, -1);
+    if (!code.startsWith("#")) return namedEntities[code.toLowerCase()];
+    const point = code[1].toLowerCase() === "x"
+      ? Number.parseInt(code.slice(2), 16)
+      : Number.parseInt(code.slice(1), 10);
+    return point >= 0 && point <= 0x10ffff ? String.fromCodePoint(point) : entity;
+  });
+}
+
 function titleFromHtml(filePath, filename) {
   const html = fs.readFileSync(filePath, "utf8");
   const match = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i);
@@ -27,7 +46,7 @@ function titleFromHtml(filePath, filename) {
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return title || titleFromFilename(filename);
+  return title ? decodeHtmlEntities(title) : titleFromFilename(filename);
 }
 
 function lessonDate(filename) {
