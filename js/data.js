@@ -2,7 +2,14 @@
 const STUDENTS = {
   "alexey": {
     "name": "Alexey",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "2026-12-09_articles-1.html",
+        "title": "Lesson 5 · Buy once or buy cheap? — New Year edition",
+        "date": "2026-12-09",
+        "path": "./lessons/alexey/2026-12-09_articles-1.html.html"
+      }
+    ]
   },
   "vlada": {
     "name": "Vlada",
