@@ -33,5 +33,9 @@ const STUDENTS = {
         "path": "./lessons/sam-taylor/2026-01-15_ordering-coffee.html"
       }
     ]
+  },
+  "vlada": {
+    "name": "Vlada",
+    "lessons": []
   }
 };
