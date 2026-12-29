@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vlada's holiday quest: Grammar, Chunks &amp; Thinking Lab</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; padding: 0 0 80px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #F4F8F5; color: #0F172A; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+
+  /* Sticky HUD */
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #D9EAE2;
+  }
+  .hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .badge {
+    width: 30px; height: 30px; border-radius: 9px; background: #16654E; color: #fff;
+    font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 800; color: #0F4C3A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .xp-pill {
+    display: flex; align-items: center; gap: 8px; background: #EDF5F1;
+    border: 1px solid #B7D4C7; border-radius: 999px; padding: 4px 12px;
+  }
+  .xp-num { font-size: 12px; font-weight: 800; color: #16654E; font-variant-numeric: tabular-nums; }
+  .xp-track { width: 82px; height: 8px; background: #B7D4C7; border-radius: 999px; overflow: hidden; }
+  .xp-fill { height: 100%; background: #C88A16; width: 0%; transition: width 0.3s ease; }
+  .mute-btn {
+    font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid #B7D4C7; background: #fff; color: #16654E;
+  }
+  nav.jumps {
+    display: flex; gap: 6px; padding-bottom: 10px; overflow-x: auto;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  nav.jumps::-webkit-scrollbar { display: none; }
+  .jump {
+    white-space: nowrap; text-decoration: none; font-size: 12px; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px; background: #EDF5F1; color: #16654E;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .jump:hover { background: #16654E; color: #fff; }
+  @media (max-width: 480px) { .xp-track { display: none; } }
+
+  /* Hero */
+  .hero {
+    margin-top: 20px; border-radius: 20px; padding: 24px 22px; color: #fff;
+    background: linear-gradient(125deg, #0F4C3A 0%, #16654E 55%, #C88A16 100%);
+    box-shadow: 0 10px 26px rgba(15,76,58,0.18);
+  }
+  .hero h2 { margin: 0 0 6px; font-size: 24px; font-weight: 800; line-height: 1.2; }
+  .hero p { margin: 0; font-size: 14.5px; color: #D9EAE2; max-width: 64ch; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .hero-pill {
+    font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.28); padding: 4px 11px; border-radius: 999px;
+  }
+
+    .hero-flex { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  .hero-tree { width: 112px; height: auto; flex-shrink: 0; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.18)); }
+  @media (max-width: 560px) { .hero-tree { width: 78px; } }
+  .hero-sub { font-size: 14px; color: #E2F1EA; max-width: 52ch; margin: 0; }
+
+  /* 3-Wave Plan Box */
+  .wave-box {
+    margin-top: 16px; background: #E7F1EC; border: 1px solid #9EC2B2; border-left: 5px solid #16654E;
+    border-radius: 14px; padding: 15px 18px;
+  }
+  .wave-title { margin: 0 0 4px; font-size: 14px; font-weight: 800; color: #0F4C3A; letter-spacing: 0.02em; }
+  .wave-rule { margin: 0 0 10px; font-size: 13.5px; color: #1E293B; }
+  .wave-list { display: flex; flex-direction: column; gap: 8px; }
+  .wave-item {
+    display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; color: #0F172A;
+    cursor: pointer; padding: 7px 10px; border-radius: 9px; background: rgba(255,255,255,0.75);
+    border: 1px solid #C5DDD1;
+  }
+  .wave-item input { margin-top: 3px; accent-color: #16654E; width: 16px; height: 16px; flex-shrink: 0; }
+  .wave-item.checked { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+
+  /* Checkpoint Strip */
+  .checkpoint {
+    margin-top: 10px; background: #D9EAE2; border-left: 4px solid #C88A16; border-radius: 0 12px 12px 0;
+    padding: 12px 16px; font-size: 13.5px; color: #0F4C3A;
+  }
+  .checkpoint strong { display: block; font-size: 13px; letter-spacing: 0.03em; margin-bottom: 2px; }
+
+  /* Levels */
+  section.level {
+    margin-top: 30px; scroll-margin-top: 112px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .lvl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .lvl-tag {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
+    background: #C88A16; color: #fff; padding: 3px 10px; border-radius: 999px;
+  }
+  .lvl-title { margin: 4px 0 0; font-size: 20px; font-weight: 800; color: #0F4C3A; }
+  .lvl-sub { margin: 0; font-size: 14px; color: #475569; }
+  .sub-label { margin: 4px 0 0; font-size: 13px; font-weight: 800; color: #16654E; letter-spacing: 0.04em; }
+  .score-pill {
+    font-size: 12px; font-weight: 800; color: #0F4C3A; background: #D9EAE2;
+    padding: 4px 11px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  }
+  .card {
+    background: #fff; border-radius: 16px; border: 1px solid #D9EAE2;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04); padding: 16px 18px;
+  }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) {
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* Interactive Chips & Buttons */
+  .chip { transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; user-select: none; }
+  .chip:active { transform: scale(0.96); }
+  .q-card { display: flex; flex-direction: column; gap: 10px; }
+  .q-text { margin: 0; font-size: 14.5px; font-weight: 600; color: #1E293B; }
+  .q-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .q-btn {
+    padding: 9px 10px; border-radius: 10px; border: 2px solid #D9EAE2; background: #FAFDFB;
+    color: #0F4C3A; font-size: 13.5px; font-weight: 700; text-align: center;
+  }
+  .q-btn:hover { border-color: #C88A16; }
+  .q-btn.ok { border-color: #10B981; background: #ECFDF5; color: #065F46; }
+  .q-btn.bad { border-color: #F87171; background: #FEF2F2; color: #B91C1C; }
+  .q-note { font-size: 12px; font-weight: 600; color: #047857; min-height: 16px; }
+
+  /* Gap-Fill */
+  .gap-bank {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 12px;
+    border-radius: 12px; background: #EDF5F1; border: 1px solid #B7D4C7; min-height: 50px;
+  }
+  .gap-chip {
+    padding: 6px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 700;
+    border: 1px solid #B7D4C7; background: #fff; color: #0F4C3A;
+  }
+  .gap-chip.active { background: #16654E; color: #fff; border-color: #16654E; }
+  .gap-story {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;
+    padding: 16px; font-size: 15px; line-height: 2; color: #1E293B;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .gap-story p { margin: 0; }
+  .gap-slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 96px; margin: 0 3px; padding: 1px 10px; border-radius: 8px;
+    border: 2px dashed #7FB39E; background: #fff; color: #94A3B8; font-size: 13.5px; font-weight: 700;
+  }
+  .gap-slot.filled { border-style: solid; border-color: #C88A16; background: #D9EAE2; color: #0F4C3A; }
+  .gap-slot.ok { border-style: solid; border-color: #10B981; background: #ECFDF5; color: #065F46; }
+  .gap-slot.bad { border-style: solid; border-color: #F87171; background: #FEF2F2; color: #B91C1C; }
+
+  /* Bug Hunt */
+  .bug-row {
+    padding: 12px 14px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E2E8F0;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .bug-row.done { background: #ECFDF5; border-color: #6EE7B7; }
+  .bug-words { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .bug-w {
+    background: transparent; border: none; padding: 3px 6px; border-radius: 6px;
+    font-size: 14.5px; font-weight: 500; color: #1E293B;
+  }
+  .bug-w:hover { background: #D9EAE2; }
+  .bug-w.struck {
+    text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: #EF4444;
+    background: #FEE2E2; color: #991B1B; font-weight: 700;
+  }
+  .bug-fix { font-size: 12.5px; font-weight: 700; color: #047857; }
+
+  /* Flip Cards */
+  .flip-card {
+    text-align: left; padding: 14px; border-radius: 14px; border: 2px solid #D9EAE2;
+    background: #FAFDFB; display: flex; flex-direction: column; gap: 6px; min-height: 108px;
+  }
+  .flip-card:hover { border-color: #C88A16; }
+  .flip-card.open { background: #E7F1EC; border-color: #16654E; }
+  .flip-word { font-size: 15px; font-weight: 800; color: #0F4C3A; }
+  .flip-tag { font-size: 11px; font-weight: 700; color: #C88A16; letter-spacing: 0.03em; }
+  .flip-hint { font-size: 12px; font-weight: 600; color: #64748B; margin-top: auto; }
+  .flip-def { font-size: 13px; color: #1E293B; }
+
+  /* Pronunciation row */
+  .pron-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pron-btn {
+    padding: 8px 13px; border-radius: 10px; border: 1.5px solid #B7D4C7; background: #FAFDFB;
+    color: #0F4C3A; font-size: 13.5px; font-weight: 700;
+  }
+  .pron-btn.open { background: #16654E; color: #fff; border-color: #16654E; }
+  .pron-box {
+    margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+    background: #F1F5F9; border-left: 3px solid #C88A16; font-size: 13.5px; color: #1E293B;
+  }
+
+  /* Critical Thinking Cards */
+  .ct-card {
+    background: #fff; border: 1px solid #B7D4C7; border-top: 4px solid #16654E;
+    border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ct-name { font-size: 12px; font-weight: 800; color: #C88A16; letter-spacing: 0.05em; }
+  .ct-prompt { font-size: 15px; font-weight: 800; color: #0F4C3A; margin: 0; }
+  .ct-frames {
+    background: #F1F5F9; border-radius: 10px; padding: 10px 12px;
+    font-size: 13.5px; color: #1E293B; display: flex; flex-direction: column; gap: 5px;
+  }
+  .ct-frames span strong { color: #16654E; }
+  .ct-input {
+    width: 100%; min-height: 62px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid #CBD5E1; font-size: 13.5px; resize: vertical; color: #0F172A;
+  }
+  .ct-input:focus { outline: 2px solid #C88A16; border-color: #C88A16; }
+  .ct-done-btn {
+    align-self: flex-start; font-size: 12.5px; font-weight: 700; padding: 6px 13px;
+    border-radius: 8px; border: 1px solid #16654E; background: #fff; color: #16654E;
+  }
+  .ct-done-btn.done { background: #10B981; border-color: #10B981; color: #fff; }
+
+  /* Ending Builder */
+  .phrase-chip {
+    padding: 7px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid #B7D4C7; background: #EDF5F1; color: #0F4C3A;
+  }
+  .phrase-chip.picked { background: #16654E; color: #fff; border-color: #16654E; }
+  .preview-box {
+    background: #E7F1EC; border-left: 4px solid #16654E; border-radius: 0 12px 12px 0;
+    padding: 12px 15px; font-size: 14.5px; color: #0F172A; font-weight: 500;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: #16654E; color: #fff; border: none; font-weight: 700; font-size: 14px;
+    padding: 10px 20px; border-radius: 12px; box-shadow: 0 2px 6px rgba(22,101,78,0.22);
+  }
+  .btn-primary:hover { background: #0F4C3A; }
+  .btn-ghost {
+    background: #fff; color: #64748B; border: 1px solid #E2E8F0; font-weight: 700; font-size: 12px;
+    padding: 6px 12px; border-radius: 8px;
+  }
+  .cta {
+    background: linear-gradient(110deg, #0F4C3A, #C88A16); color: #fff;
+    border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 8px 20px rgba(15,76,58,0.2);
+  }
+  @media (min-width: 640px) { .cta { flex-direction: row; align-items: center; justify-content: space-between; } }
+  .cta-btn {
+    background: #fff; color: #0F4C3A; border: none; font-weight: 800; font-size: 14px;
+    padding: 11px 22px; border-radius: 12px; flex-shrink: 0;
+  }
+  .timer-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.2); border-radius: 10px; padding: 5px 10px;
+  }
+
+      .lvl-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .copy-mini { border: 1px solid #B7D4C7; background: #fff; color: #0F4C3A; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .copy-mini:hover { background: #E7F1EC; }
+  .copy-btn {
+    border: 1px solid #16654E; background: #fff; color: #0F4C3A;
+    font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .copy-btn:hover { background: #E7F1EC; }
+  .copy-btn-light {
+    border: 1px solid rgba(255,255,255,0.55); background: rgba(255,255,255,0.16); color: #fff;
+    font-size: 13.5px; font-weight: 700; padding: 10px 16px; border-radius: 12px;
+  }
+  .copy-btn-light:hover { background: rgba(255,255,255,0.28); }
+  .report-box {
+    margin-top: 10px; background: #fff; border: 1px solid #B7D4C7; border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .report-box textarea {
+    width: 100%; min-height: 118px; border: 1px solid #CBD5E1; border-radius: 8px;
+    padding: 8px 10px; font-size: 12.5px; color: #0F172A; background: #F8FAFC; resize: vertical;
+  }
+
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60;
+    background: #0F4C3A; color: #fff; font-size: 13.5px; font-weight: 600;
+    padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(15,76,58,0.28);
+  }
+  #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 55; }
+  .shake { animation: shake 0.3s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div id="toast" class="hidden"></div>
+
+<header>
+  <div class="container">
+    <div class="hud">
+      <div class="brand">
+        <span class="badge">VQ</span>
+        <h1>Vlada's holiday quest</h1>
+      </div>
+      <div class="hud-right">
+        <div class="xp-pill">
+          <span id="xp-text" class="xp-num">0 XP</span>
+          <div class="xp-track"><div id="xp-bar" class="xp-fill"></div></div>
+        </div>
+        <button id="mute-btn" type="button" class="mute-btn">Sound: on</button>
+      </div>
+    </div>
+    <nav class="jumps">
+      <a href="#lvl1" class="jump">1. no -ed</a>
+      <a href="#lvl2" class="jump">2. clean V1</a>
+      <a href="#lvl3" class="jump">3. story</a>
+      <a href="#lvl4" class="jump">4. bugs</a>
+      <a href="#lvl5" class="jump">5. round 2</a>
+      <a href="#lvl6" class="jump">6. round 3</a>
+      <a href="#lvl7" class="jump">7. words</a>
+      <a href="#lvl8" class="jump">8. ideas</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <div class="hero-flex">
+      <div>
+        <h2>Holiday quest: lasagna &amp; chocolate</h2>
+        <p class="hero-sub">24 past chunks, clean sentences, word recall, and 3 quick speaking ideas.</p>
+        <div class="hero-pills">
+          <span class="hero-pill">at your own pace</span>
+          <span class="hero-pill">no -ed traps</span>
+          <span class="hero-pill">100% offline</span>
+        </div>
+      </div>
+      <svg class="hero-tree" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="60" cy="129" rx="34" ry="6" fill="rgba(255,255,255,0.22)"/>
+      <rect x="52" y="109" width="16" height="19" rx="3" fill="#6D4C41"/>
+      <polygon points="60,44 18,110 102,110" fill="#1E7B5D"/>
+      <polygon points="60,28 24,84 96,84" fill="#258F6D"/>
+      <polygon points="60,15 32,58 88,58" fill="#2FA37D"/>
+      <path d="M60 15 L44 40 L52 38 L60 44 L68 38 L76 40 Z" fill="rgba(255,255,255,0.12)"/>
+      <polygon points="60,2 63.2,10.2 72,10.6 65.1,16.1 67.5,24.6 60,19.7 52.5,24.6 54.9,16.1 48,10.6 56.8,10.2" fill="#FBBF24"/>
+      <circle cx="48" cy="52" r="3.6" fill="#FBBF24"/>
+      <circle cx="71" cy="64" r="3.8" fill="#E11D48"/>
+      <circle cx="43" cy="78" r="3.8" fill="#FDE68A"/>
+      <circle cx="64" cy="87" r="3.5" fill="#FFFFFF"/>
+      <circle cx="80" cy="96" r="4" fill="#FBBF24"/>
+      <circle cx="38" cy="100" r="3.8" fill="#E11D48"/>
+      <circle cx="58" cy="103" r="3.3" fill="#FDE68A"/>
+      <circle cx="22" cy="24" r="1.8" fill="rgba(255,255,255,0.75)"/>
+      <circle cx="96" cy="28" r="2.2" fill="rgba(255,255,255,0.65)"/>
+      <circle cx="14" cy="56" r="1.6" fill="rgba(255,255,255,0.55)"/>
+      <circle cx="104" cy="62" r="1.8" fill="rgba(255,255,255,0.7)"/>
+      <circle cx="10" cy="88" r="1.4" fill="rgba(255,255,255,0.5)"/>
+      <circle cx="110" cy="94" r="1.5" fill="rgba(255,255,255,0.55)"/>
+    </svg>
+    </div>
+  </div>
+
+  <!-- LEVEL 1: NO -ED TRAP  -->
+  <section id="lvl1" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 1</span>
+        <h3 class="lvl-title">No -ed trap: 8 core chunks</h3>
+        <p class="lvl-sub">Tap the right phrase and say it out loud.</p>
+      </div>
+      <div class="lvl-actions"><span id="l1-score" class="score-pill">0 / 8</span><button type="button" class="chip copy-mini" data-copy-lvl="l1">Copy</button></div>
+    </div>
+    <div id="l1-grid" class="grid-2"></div>
+  </section>
+
+  <!-- LEVEL 2: CLEAN V1, INFINITIVE, NEGATIVES & SWAPS  -->
+  <section id="lvl2" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 2</span>
+        <h3 class="lvl-title">Clean V1, negatives and word swaps</h3>
+        <p class="lvl-sub">Pick the natural phrase.</p>
+      </div>
+      <div class="lvl-actions"><span id="l2-score" class="score-pill">0 / 8</span><button type="button" class="chip copy-mini" data-copy-lvl="l2">Copy</button></div>
+    </div>
+    <div id="l2-grid" class="grid-2"></div>
+  </section>
+
+  <!-- LEVEL 3: CHOCOLATE BAR STORY GAP-FILL  -->
+  <section id="lvl3" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 3</span>
+        <h3 class="lvl-title">Ukrainian chocolate story</h3>
+        <p class="lvl-sub">Tap a word, then tap a blank.</p>
+      </div>
+      <div class="lvl-actions"><button type="button" id="gap-reset" class="btn-ghost">Reset</button><button type="button" class="chip copy-mini" data-copy-lvl="l3">Copy</button></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+      <div id="gap-bank" class="gap-bank"></div>
+      <div id="gap-story" class="gap-story"></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <button type="button" id="gap-check" class="chip btn-primary">Check</button>
+        <span id="gap-score" style="font-size:14px;font-weight:800;color:#16654E;"></span>
+      </div>
+    </div>
+    <div id="report-box" class="report-box hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <strong style="font-size:13px;color:#0F4C3A;">Ready to paste into chat:</strong>
+        <button type="button" id="report-close" class="btn-ghost">Hide</button>
+      </div>
+      <textarea id="report-text" readonly></textarea>
+    </div>
+  </section>
+
+  <!-- LEVEL 4: BUG HUNT & QUICK TAILS  -->
+  <section id="lvl4" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 4</span>
+        <h3 class="lvl-title">Bug hunt and quick tails</h3>
+        <p class="lvl-sub">Tap the 1 wrong word in each line.</p>
+      </div>
+      <div class="lvl-actions"><span id="bug-score" class="score-pill">0 / 7</span><button type="button" class="chip copy-mini" data-copy-lvl="l4">Copy</button></div>
+    </div>
+    <div id="bug-list" class="card" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </section>
+
+  <!-- LEVEL 5: IRREGULAR VERBS ROUND 2  -->
+  <section id="lvl5" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 5</span>
+        <h3 class="lvl-title">Irregular chunks: round 2</h3>
+        <p class="lvl-sub">Tap the right phrase and say it out loud.</p>
+      </div>
+      <div class="lvl-actions"><span id="irr-score" class="score-pill">0 / 8</span><button type="button" class="chip copy-mini" data-copy-lvl="l5">Copy</button></div>
+    </div>
+    <div id="irr-grid" class="grid-2"></div>
+  </section>
+
+  <!-- LEVEL 6: IRREGULAR VERBS ROUND 3  -->
+  <section id="lvl6" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 6</span>
+        <h3 class="lvl-title">Irregular chunks: round 3</h3>
+        <p class="lvl-sub">Keep the whole phrase together.</p>
+      </div>
+      <div class="lvl-actions"><span id="ch-score" class="score-pill">0 / 8</span><button type="button" class="chip copy-mini" data-copy-lvl="l6">Copy</button></div>
+    </div>
+    <div id="ch-grid" class="grid-2"></div>
+  </section>
+
+  <!-- LEVEL 7: NEW WORDS (24.12), RECALL VAULT & PRONUNCIATION  -->
+  <section id="lvl7" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 7</span>
+        <h3 class="lvl-title">Words and sound check</h3>
+        <p class="lvl-sub">Remember first, then tap to check.</p>
+      </div>
+      <div class="lvl-actions"><span id="flip-score" class="score-pill">0 / 12</span><button type="button" class="chip copy-mini" data-copy-lvl="l7">Copy</button></div>
+    </div>
+
+    <div class="sub-label">Fresh words from 24.12</div>
+    <div id="flip-new" class="grid-3"></div>
+
+    <div class="sub-label" style="margin-top:6px;">Recall from earlier lessons</div>
+    <div id="flip-old" class="grid-3"></div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:14.5px;color:#0F4C3A;">Sound check (AmE)</strong>
+        <span id="pron-score" class="score-pill">0 / 5</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:#475569;">Tap a word and say it out loud 3 times.</p>
+      <div id="pron-row" class="pron-row"></div>
+      <div id="pron-box" class="pron-box hidden"></div>
+    </div>
+  </section>
+
+  <!-- LEVEL 8: CRITICAL THINKING LAB + FINAL BOSS BATTLE  -->
+  <section id="lvl8" class="level">
+    <div class="lvl-head">
+      <div>
+        <span class="lvl-tag">Level 8</span>
+        <h3 class="lvl-title">Quick idea cards</h3>
+        <p class="lvl-sub">Say 3 short points out loud.</p>
+      </div>
+      <div class="lvl-actions"><span id="ct-score" class="score-pill">0 / 3</span><button type="button" class="chip copy-mini" data-copy-lvl="l8">Copy</button></div>
+    </div>
+
+    <div id="ct-grid" class="grid-3"></div>
+
+    <!-- Ending Builder (ZERO would / ZERO conditional!) -->
+    <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <strong style="font-size:14.5px;color:#0F4C3A;">Build your ending:</strong>
+        <button type="button" id="end-clear" class="btn-ghost">Clear</button>
+      </div>
+      <div id="end-chips" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      <div id="end-preview" class="preview-box">When someone eats my Ukrainian chocolate on purpose, I...</div>
+    </div>
+
+    <!-- Boss Battle Voice Note -->
+    <div class="cta">
+      <div>
+        <strong style="font-size:17px;display:block;">Final voice note (45s)</strong>
+        <p style="margin:4px 0 0;font-size:14px;color:#D9EAE2;">Pick one card above, tap <strong>Go</strong>, and record 45s using 3 chunks from the quest.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="timer-pill">
+          <span id="boss-timer" style="font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;min-width:34px;text-align:center;">45s</span>
+          <button type="button" id="boss-go" style="border:none;background:#fff;color:#0F4C3A;font-size:12px;font-weight:800;padding:4px 10px;border-radius:7px;">Go</button>
+        </div>
+        <button type="button" id="copy-all" class="chip copy-btn-light">Copy results</button>
+        <button type="button" id="finish-btn" class="chip cta-btn">Finish quest</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  let muted = false;
+  let xp = 0;
+  const earned = new Set();
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (_) {}
+    }
+  }
+  function playTone(type) {
+    if (muted) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      if (type === 'pop') {
+        o.type = 'sine'; o.frequency.setValueAtTime(520, now);
+        o.frequency.exponentialRampToValueAtTime(700, now + 0.06);
+        g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        o.start(now); o.stop(now + 0.1);
+      } else if (type === 'ok') {
+        o.type = 'triangle'; o.frequency.setValueAtTime(587, now);
+        o.frequency.setValueAtTime(880, now + 0.08);
+        g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.start(now); o.stop(now + 0.26);
+      } else if (type === 'err') {
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(200, now);
+        o.frequency.linearRampToValueAtTime(155, now + 0.13);
+        g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        o.start(now); o.stop(now + 0.17);
+      } else if (type === 'win') {
+        [523, 659, 784, 1046].forEach((freq, i) => {
+          const oo = audioCtx.createOscillator(); const gg = audioCtx.createGain();
+          oo.type = 'triangle'; oo.connect(gg); gg.connect(audioCtx.destination);
+          oo.frequency.setValueAtTime(freq, now + i * 0.08);
+          gg.gain.setValueAtTime(0.1, now + i * 0.08);
+          gg.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+          oo.start(now + i * 0.08); oo.stop(now + i * 0.08 + 0.3);
+        });
+      }
+    } catch (_) {}
+  }
+
+  const cv = document.getElementById('confetti-canvas');
+  const ctx = cv.getContext('2d');
+  let parts = [], raf = null;
+  function fireConfetti(big = false) {
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+    const cols = ['#C88A16', '#16654E', '#38BDF8', '#10B981', '#F59E0B'];
+    const n = big ? 120 : 48;
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x: cv.width * (0.28 + Math.random() * 0.44), y: cv.height * 0.62,
+        vx: (Math.random() - 0.5) * 12, vy: -7 - Math.random() * 9,
+        s: 5 + Math.random() * 5, c: cols[i % cols.length],
+        r: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.26, life: 95 + Math.random() * 45
+      });
+    }
+    if (!raf) tick();
+  }
+  function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(p => p.life > 0);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.r += p.vr; p.life--;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, p.life / 120);
+      ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+      ctx.restore();
+    });
+    if (parts.length) raf = requestAnimationFrame(tick);
+    else { raf = null; ctx.clearRect(0, 0, cv.width, cv.height); }
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast._id);
+    toast._id = setTimeout(() => t.classList.add('hidden'), 1900);
+  }
+  function addXP(key, pts, msg) {
+    if (earned.has(key) || pts <= 0) return;
+    earned.add(key);
+    xp = Math.min(100, xp + pts);
+    document.getElementById('xp-text').textContent = `${xp} XP`;
+    document.getElementById('xp-bar').style.width = `${xp}%`;
+    if (msg) toast(`${msg} (+${pts} XP)`);
+  }
+
+  document.getElementById('mute-btn').addEventListener('click', (e) => {
+    muted = !muted;
+    e.currentTarget.textContent = muted ? 'Sound: off' : 'Sound: on';
+    if (!muted) playTone('pop');
+  });
+
+  // Helper for 2-choice quiz grids
+  function buildQuiz(hostId, scoreId, data, xpKeyPrefix, pts) {
+    const host = document.getElementById(hostId);
+    const done = new Set();
+    data.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'card q-card';
+      card.innerHTML = `<p class="q-text">${item.q}</p>`;
+      const opts = document.createElement('div'); opts.className = 'q-opts';
+      const note = document.createElement('div'); note.className = 'q-note';
+      item.opts.forEach((label, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip q-btn'; b.textContent = label;
+        b.addEventListener('click', () => {
+          if (done.has(i)) return;
+          if (oi === item.ans) {
+            b.classList.add('ok');
+            opts.querySelectorAll('button').forEach(x => x.disabled = true);
+            note.textContent = item.note;
+            done.add(i);
+            document.getElementById(scoreId).textContent = `${done.size} / ${data.length}`;
+            playTone('ok');
+            addXP(`${xpKeyPrefix}-${i}`, pts, 'Clean!');
+            if (done.size === data.length) { playTone('win'); fireConfetti(); }
+          } else {
+            b.classList.add('bad', 'shake');
+            setTimeout(() => b.classList.remove('shake'), 320);
+            playTone('err');
+          }
+        });
+        opts.appendChild(b);
+      });
+      card.appendChild(opts); card.appendChild(note);
+      host.appendChild(card);
+    });
+  }
+
+  // LEVEL 1: 8 Core Irregular Whole Chunks (NO -ed!)
+  const l1Data = [
+    { q: '1. On the lasagna, she ___.', opts: ['putted a sticky note', 'put a sticky note'], ans: 1, note: 'Say 2x: put a sticky note!' },
+    { q: '2. I was upset because I ___.', opts: ['spent money on dinner', 'spented money on dinner'], ans: 0, note: 'Say 2x: spent money on dinner!' },
+    { q: '3. Next day I ___.', opts: ['finded out who ate it', 'found out who ate it'], ans: 1, note: 'found out who ate it (no -ed!).' },
+    { q: '4. On the dish, she ___.', opts: ['wrote her name', 'writed her name'], ans: 0, note: 'wrote her name!' },
+    { q: '5. Someone ___ of my chocolate bar.', opts: ['taked a bite', 'took a bite'], ans: 1, note: 'took a bite!' },
+    { q: '6. Sarah ___!', opts: ['eated all of it', 'ate all of it'], ans: 1, note: 'ate all of it!' },
+    { q: '7. She just laughed and ___.', opts: ['told me she was hungry', 'telled me she was hungry'], ans: 0, note: 'told me (never "said me"!).' },
+    { q: '8. So this morning I ___.', opts: ['leaved home early', 'left home early'], ans: 1, note: 'left home early!' }
+  ];
+  buildQuiz('l1-grid', 'l1-score', l1Data, 'l1', 2);
+
+  // LEVEL 2: Clean V1, Negatives, There wasn't & Swaps (Present & Past Simple only)
+  const l2Data = [
+    { q: "1. I didn't have time ___.", opts: ['for cook', 'to cook'], ans: 1, note: 'Say: time to cook.' },
+    { q: '2. She wanted to ___ home and eat.', opts: ['came', 'come'], ans: 1, note: 'After "to" -> clean V1: come.' },
+    { q: "3. She ___ about my sticky note.", opts: ["didn't cared", "didn't care"], ans: 1, note: 'After "didn\'t" -> clean V1: care!' },
+    { q: '4. She ___ anything about it.', opts: ["don't said nothing", "didn't say anything"], ans: 1, note: 'Past + one negative only.' },
+    { q: '5. I opened the fridge and ___ food.', opts: ["wasn't have any", "there wasn't any"], ans: 1, note: 'Use "there wasn\'t any" for place/food!' },
+    { q: '6. I put a ___ on my lasagna.', opts: ['notice', 'sticky note'], ans: 1, note: 'Paper on food = sticky note.' },
+    { q: '7. She ___ me she was sorry.', opts: ['said', 'told'], ans: 1, note: 'Say: told me (no "to").' },
+    { q: '8. There is a big trend ___ right now.', opts: ['in internet', 'on the internet'], ans: 1, note: 'Say: on the internet.' }
+  ];
+  buildQuiz('l2-grid', 'l2-score', l2Data, 'l2', 2);
+
+  // LEVEL 3: Chocolate Bar Mystery Gap-Fill (ZERO would / ZERO if!)
+  const gapAns = ['chocolate bar', 'on purpose', 'took a bite', 'squeamish', 'sticky note', 'found', 'wrote', 'forgive'];
+  const gapLines = [
+    ['At work, I had my favorite Ukrainian ', 0, ' in the fridge.'],
+    ['I ate a piece right in front of everyone ', 1, ' — I even ', 2, ' because I wanted them to feel ', 3, ' about it!'],
+    ['The next day I left a ', 4, ' on it, too. I ', 5, ' out someone still ate it!'],
+    ['So I ', 6, ' a message to everyone. Honestly, I can ', 7, ' her when she says sorry.']
+  ];
+  let selChip = null;
+  let gState = new Array(gapAns.length).fill(null);
+
+  function renderGap() {
+    const bank = document.getElementById('gap-bank'); bank.innerHTML = '';
+    const used = new Set(gState.filter(Boolean));
+    ['forgive', 'sticky note', 'found', 'chocolate bar', 'squeamish', 'wrote', 'on purpose', 'took a bite'].forEach(w => {
+      if (used.has(w)) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `chip gap-chip${selChip === w ? ' active' : ''}`; b.textContent = w;
+      b.addEventListener('click', () => { selChip = selChip === w ? null : w; playTone('pop'); renderGap(); });
+      bank.appendChild(b);
+    });
+    if (!bank.children.length) bank.innerHTML = '<span style="font-size:12.5px;font-weight:700;color:#047857;align-self:center;">All placed — hit Check!</span>';
+
+    const story = document.getElementById('gap-story'); story.innerHTML = '';
+    gapLines.forEach(line => {
+      const p = document.createElement('p');
+      line.forEach(part => {
+        if (typeof part === 'string') p.appendChild(document.createTextNode(part));
+        else {
+          const sl = document.createElement('button');
+          sl.type = 'button'; sl.dataset.gs = String(part);
+          sl.className = `chip gap-slot${gState[part] ? ' filled' : ''}`;
+          sl.textContent = gState[part] || '____';
+          sl.addEventListener('click', () => {
+            if (selChip) { gState[part] = selChip; selChip = null; playTone('pop'); }
+            else if (gState[part]) { gState[part] = null; playTone('pop'); }
+            renderGap();
+          });
+          p.appendChild(sl);
+        }
+      });
+      story.appendChild(p);
+    });
+  }
+  renderGap();
+
+  document.getElementById('gap-reset').addEventListener('click', () => {
+    gState = new Array(gapAns.length).fill(null); selChip = null;
+    document.getElementById('gap-score').textContent = '';
+    renderGap(); playTone('pop');
+  });
+  document.getElementById('gap-check').addEventListener('click', () => {
+    let ok = 0;
+    gState.forEach((v, i) => {
+      const el = document.querySelector(`[data-gs="${i}"]`); if (!el) return;
+      if (v === gapAns[i]) { ok++; el.className = 'gap-slot ok'; }
+      else { el.className = 'gap-slot bad shake'; }
+    });
+    document.getElementById('gap-score').textContent = `${ok} / 8 correct`;
+    if (ok === 8) { playTone('win'); fireConfetti(); addXP('l3-story', 10, 'Story complete!'); }
+    else playTone('err');
+  });
+
+  // LEVEL 4: Bug Hunt & Quick Tails (7 real slips from class & tracker)
+  const bugs = [
+    { words: ['I', 'came', 'at', 'home', 'tired', 'after', 'work.'], bad: 2, fix: 'came home (no "at"!)' },
+    { words: ['She', "didn't", 'care', 'this', 'note.'], bad: 2, fix: 'Say: care about this note.' },
+    { words: ['I', 'putted', 'my', 'chocolate', 'in', 'the', 'fridge.'], bad: 1, fix: 'Say: I put (no -ed).' },
+    { words: ['My', 'eyes', 'was', 'really', 'big!'], bad: 2, fix: 'Say: my eyes were.' },
+    { words: ['Is', 'not', 'your', 'food', '—', 'leave', 'it!'], bad: 0, fix: "Say: it's not your food." },
+    { words: ['I', 'want', 'to', 'sleep', 'in', 'all', 'time.'], bad: 6, fix: 'Say: all the time.' },
+    { words: ['She', 'told', 'me', 'a', 'fun', 'story', '—', 'we', 'laughed!'], bad: 4, fix: 'Say: a funny story.' }
+  ];
+  const bugDone = new Set();
+  const bugHost = document.getElementById('bug-list');
+  bugs.forEach((item, idx) => {
+    const row = document.createElement('div'); row.className = 'bug-row';
+    const wBox = document.createElement('div'); wBox.className = 'bug-words';
+    const fx = document.createElement('span'); fx.className = 'bug-fix';
+    item.words.forEach((w, wi) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip bug-w'; b.textContent = w;
+      b.addEventListener('click', () => {
+        if (bugDone.has(idx)) return;
+        if (wi === item.bad) {
+          b.classList.add('struck'); row.classList.add('done'); fx.textContent = item.fix;
+          bugDone.add(idx);
+          document.getElementById('bug-score').textContent = `${bugDone.size} / 7`;
+          playTone('ok'); addXP(`bug-${idx}`, 2, 'Fixed!');
+          if (bugDone.size === 7) { playTone('win'); fireConfetti(); }
+        } else {
+          b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300); playTone('err');
+        }
+      });
+      wBox.appendChild(b);
+    });
+    row.appendChild(wBox); row.appendChild(fx);
+    bugHost.appendChild(row);
+  });
+
+  // LEVEL 5: Irregular Whole Chunks Round 2 (NO -ed, NO feel/fall!)
+  const irrData = [
+    { q: '1. On my way home, I ___.', opts: ['buyed groceries', 'bought groceries'], ans: 1, note: 'bought groceries!' },
+    { q: '2. On Sunday I ___.', opts: ['slept ten hours', 'sleeped ten hours'], ans: 0, note: 'slept ten hours!' },
+    { q: '3. This morning I ___.', opts: ['drinked iced coffee', 'drank iced coffee'], ans: 1, note: 'drank iced coffee!' },
+    { q: '4. Yesterday she ___.', opts: ['gave me a ride', 'gived me a ride'], ans: 0, note: 'gave me a ride!' },
+    { q: '5. Oops, I ___ inside!', opts: ['forgetted my keys', 'forgot my keys'], ans: 1, note: 'forgot my keys!' },
+    { q: '6. After dinner, she ___.', opts: ['drove to the store', 'drived to the store'], ans: 0, note: 'drove to the store!' },
+    { q: "7. We didn't wait — we ___.", opts: ['speaked right away', 'spoke right away'], ans: 1, note: 'spoke right away!' },
+    { q: '8. Oh, I ___ today!', opts: ['heard a wild story', 'heared a wild story'], ans: 0, note: 'heard a wild story!' }
+  ];
+  buildQuiz('irr-grid', 'irr-score', irrData, 'irr', 1);
+
+  // LEVEL 6: Whole Chunks Round 3
+  const chData = [
+    { q: '1. I was exhausted, so I ___ early.', opts: ['goed to bed', 'went to bed'], ans: 1, note: 'went to bed!' },
+    { q: '2. After work, I ___.', opts: ['came home tired', 'comed home tired'], ans: 0, note: 'came home tired (no "to"!).' },
+    { q: '3. I opened the door and ___.', opts: ['seed the empty fridge', 'saw the empty fridge'], ans: 1, note: 'saw the empty fridge.' },
+    { q: '4. On Sunday she ___.', opts: ['made a huge lasagna', 'maked a huge lasagna'], ans: 0, note: 'made a huge lasagna.' },
+    { q: '5. She looked guilty and ___.', opts: ['sayed sorry', 'said sorry'], ans: 1, note: 'said sorry (vs. told me).' },
+    { q: '6. Before leaving, I ___.', opts: ['thought about it', 'thinked about it'], ans: 0, note: 'thought about it.' },
+    { q: '7. The second I saw the wrapper, I ___!', opts: ['knowed it', 'knew it'], ans: 1, note: 'I knew it!' },
+    { q: '8. Sarah ___ and had no dinner.', opts: ['got home late', 'getted home late'], ans: 0, note: 'got home late.' }
+  ];
+  buildQuiz('ch-grid', 'ch-score', chData, 'ch', 1);
+
+  // LEVEL 7: 6 New Words (24.12) + 6 Recall Words from Earlier Lessons
+  const flipNew = [
+    { word: 'forgive', tag: '24.12', def: 'Stop being angry. Past: forgave. ("I can forgive her.")' },
+    { word: 'on purpose', tag: '24.12', def: 'Not by accident. ("I ate it on purpose.")' },
+    { word: 'be squeamish about', tag: '24.12', def: 'Feel "ew!" about touching/sharing. [ˈskwiːmɪʃ]' },
+    { word: 'a chocolate bar', tag: '24.12', def: 'One full bar of chocolate (not "tile").' },
+    { word: 'took a bite', tag: '24.12', def: 'Past of "take a bite" — bit a small piece.' },
+    { word: 'sticky note', tag: '24.12', def: 'Small yellow paper with glue (not "notice").' }
+  ];
+  const flipOld = [
+    { word: 'turns out', tag: 'Recall', def: 'In the end we saw the truth. ("It turns out Sarah ate it!")' },
+    { word: 'realize vs notice', tag: 'Recall', def: 'Notice = see with eyes. Realize = understand in your head.' },
+    { word: 'a bit down', tag: 'Recall', def: 'A soft way to say sad. ("I was a bit down.")' },
+    { word: 'annoyed by / furious', tag: 'Recall', def: 'Annoyed = mildly mad. Furious = super angry.' },
+    { word: 'get stuck', tag: 'Recall', def: 'Cannot move. ("I got stuck in traffic.")' },
+    { word: 'anxiety / bright', tag: 'Recall', def: 'Anxiety = strong worry. Bright / colorful = vivid colors.' }
+  ];
+  const openedFlips = new Set();
+  function renderFlipGroup(hostId, items, prefix) {
+    const host = document.getElementById(hostId);
+    items.forEach((f, i) => {
+      const id = `${prefix}-${i}`;
+      const c = document.createElement('button');
+      c.type = 'button'; c.className = 'chip flip-card';
+      c.innerHTML = `<span class="flip-tag">${f.tag}</span><span class="flip-word">${f.word}</span><span class="flip-def hidden">${f.def}</span><span class="flip-hint">Tap to check</span>`;
+      c.addEventListener('click', () => {
+        const open = c.classList.toggle('open');
+        c.querySelector('.flip-def').classList.toggle('hidden', !open);
+        c.querySelector('.flip-hint').textContent = open ? 'Tap to hide' : 'Tap to check';
+        playTone('pop');
+        if (open) {
+          openedFlips.add(id);
+          document.getElementById('flip-score').textContent = `${openedFlips.size} / 12`;
+          addXP(`flip-${id}`, 1, '');
+        }
+      });
+      host.appendChild(c);
+    });
+  }
+  renderFlipGroup('flip-new', flipNew, 'n');
+  renderFlipGroup('flip-old', flipOld, 'o');
+
+  // Pronunciation Check
+  const prons = [
+    { w: 'accident', cue: '[ˈæksɪdənt] — clear "ks" sound in the middle! Say: "It was an accident."' },
+    { w: 'relaxed', cue: '[rɪˈlækst] — ends in a short /t/, not "-id" Say: "I felt relaxed."' },
+    { w: 'laughed at', cue: '[læft æt] — "f + t" ending! Say: "She laughed at me."' },
+    { w: 'guilty', cue: '[ˈɡɪlti] — silent "u", hard "g"! Say: "She looked guilty."' },
+    { w: 'squeamish', cue: '[ˈskwiːmɪʃ] — long "ee", ends in "sh"! Say: "I am squeamish about it."' }
+  ];
+  const pronDone = new Set();
+  const pronRow = document.getElementById('pron-row');
+  const pronBox = document.getElementById('pron-box');
+  prons.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip pron-btn'; b.textContent = p.w;
+    b.addEventListener('click', () => {
+      pronRow.querySelectorAll('button').forEach(x => x.classList.remove('open'));
+      b.classList.add('open');
+      pronBox.classList.remove('hidden');
+      pronBox.innerHTML = `<strong>${p.w}:</strong> ${p.cue}`;
+      playTone('pop');
+      pronDone.add(i);
+      document.getElementById('pron-score').textContent = `${pronDone.size} / 5`;
+      addXP(`pron-${i}`, 1, '');
+    });
+    pronRow.appendChild(b);
+  });
+
+  // LEVEL 8: Critical Thinking Lab (ZERO would, ZERO Second Conditional!)
+  const ctCards = [
+    {
+      name: '1. Invisible consequences',
+      prompt: 'Sarah ate my lasagna (Past Simple chain).',
+      frames: [
+        '<strong>1.</strong> Because of that, I...',
+        '<strong>2.</strong> So the next morning, I...',
+        '<strong>3.</strong> In the end, Sarah...'
+      ],
+      ph: 'Write or speak 3 short Past Simple steps...'
+    },
+    {
+      name: '2. Stolen advantage',
+      prompt: 'A roommate / free snacks at work.',
+      frames: [
+        '<strong>Good part:</strong> The good part is...',
+        '<strong>Bad part:</strong> But the annoying part is...',
+        '<strong>Result:</strong> So all the time, I...'
+      ],
+      ph: 'Write 1 good side + 1 annoying side...'
+    },
+    {
+      name: '3. Random lens',
+      prompt: 'A cheap apartment far from work (3 lenses).',
+      frames: [
+        '<strong>Money:</strong> For money, it is...',
+        '<strong>Time:</strong> For time, it is...',
+        '<strong>Mood:</strong> For my mood, I feel...'
+      ],
+      ph: 'Check the idea through money, time, mood...'
+    }
+  ];
+  const ctDone = new Set();
+  const ctHost = document.getElementById('ct-grid');
+  ctCards.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'ct-card';
+    el.innerHTML = `
+      <span class="ct-name">${c.name}</span>
+      <p class="ct-prompt">${c.prompt}</p>
+      <div class="ct-frames">${c.frames.map(f => `<span>${f}</span>`).join('')}</div>
+      <textarea class="ct-input" placeholder="${c.ph}"></textarea>
+      <button type="button" class="chip ct-done-btn">Said out loud</button>
+    `;
+    const btn = el.querySelector('.ct-done-btn');
+    btn.addEventListener('click', () => {
+      if (ctDone.has(i)) return;
+      ctDone.add(i);
+      btn.classList.add('done');
+      btn.textContent = 'Done!';
+      document.getElementById('ct-score').textContent = `${ctDone.size} / 3`;
+      playTone('ok');
+      addXP(`ct-${i}`, 2, 'Great idea!');
+      if (ctDone.size === 3) fireConfetti();
+    });
+    ctHost.appendChild(el);
+  });
+
+  // Ending Builder (ZERO would / ZERO conditional!)
+  const endPhrases = [
+    'leave a sticky note', 'talk to her right away', 'ask everyone who did it',
+    'feel really annoyed', 'hide my snacks next time', 'forgive her when she says sorry'
+  ];
+  let endPicked = [];
+  const endHost = document.getElementById('end-chips');
+  const endPrev = document.getElementById('end-preview');
+  function renderEnd() {
+    endPrev.textContent = endPicked.length
+      ? `When someone eats my Ukrainian chocolate on purpose, I ${endPicked.join(', ')}.`
+      : 'When someone eats my Ukrainian chocolate on purpose, I...';
+  }
+  endPhrases.forEach(ph => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip phrase-chip'; b.textContent = ph;
+    b.addEventListener('click', () => {
+      const ix = endPicked.indexOf(ph);
+      if (ix >= 0) { endPicked.splice(ix, 1); b.classList.remove('picked'); }
+      else { endPicked.push(ph); b.classList.add('picked'); }
+      playTone('pop'); renderEnd();
+      if (endPicked.length >= 2) addXP('end-built', 5, 'Ready!');
+    });
+    endHost.appendChild(b);
+  });
+  document.getElementById('end-clear').addEventListener('click', () => {
+    endPicked = []; endHost.querySelectorAll('button').forEach(b => b.classList.remove('picked'));
+    renderEnd(); playTone('pop');
+  });
+
+  // Timer & Victory
+  let tInt = null, tSec = 45;
+  const tEl = document.getElementById('boss-timer');
+  document.getElementById('boss-go').addEventListener('click', () => {
+    clearInterval(tInt); tSec = 45; tEl.textContent = '45s'; playTone('pop');
+    tInt = setInterval(() => {
+      tSec--; tEl.textContent = `${tSec}s`;
+      if (tSec <= 0) { clearInterval(tInt); playTone('win'); fireConfetti(); toast('Time! Send that voice note!'); }
+    }, 1000);
+  });
+
+
+  function copyText(text) {
+    const rb = document.getElementById('report-box');
+    const rt = document.getElementById('report-text');
+    if (rt && rb) {
+      rt.value = text;
+      rb.classList.remove('hidden');
+      rt.focus();
+      rt.select();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => toast('Copied! Paste it into chat.'),
+        () => {
+          try { document.execCommand('copy'); toast('Copied! Paste it into chat.'); }
+          catch (_) { toast('Select and copy the box below.'); }
+        }
+      );
+    } else {
+      try { document.execCommand('copy'); toast('Copied! Paste it into chat.'); }
+      catch (_) { toast('Select and copy the box below.'); }
+    }
+  }
+
+  function getScoreText(id, fallback) {
+    const el = document.getElementById(id);
+    return (el && el.textContent.trim()) ? el.textContent.trim() : fallback;
+  }
+
+  function getIdeaNotes() {
+    const notes = [];
+    ctHost.querySelectorAll('.ct-card').forEach((card) => {
+      const title = card.querySelector('.ct-name').textContent.trim();
+      const val = card.querySelector('.ct-input').value.trim();
+      if (val) notes.push(`- ${title}: ${val}`);
+    });
+    return notes;
+  }
+
+  function buildReport(scope) {
+    const lines = [];
+    if (scope === 'l1') {
+      lines.push(`Level 1 (no -ed): ${getScoreText('l1-score', '0 / 8')}`);
+    } else if (scope === 'l2') {
+      lines.push(`Level 2 (clean V1): ${getScoreText('l2-score', '0 / 8')}`);
+    } else if (scope === 'l3') {
+      lines.push(`Level 3 (chocolate story): ${getScoreText('gap-score', 'not checked')}`);
+    } else if (scope === 'l4') {
+      lines.push(`Level 4 (bugs & tails): ${getScoreText('bug-score', '0 / 7')}`);
+    } else if (scope === 'l5') {
+      lines.push(`Level 5 (round 2): ${getScoreText('irr-score', '0 / 8')}`);
+    } else if (scope === 'l6') {
+      lines.push(`Level 6 (round 3): ${getScoreText('ch-score', '0 / 8')}`);
+    } else if (scope === 'l7') {
+      lines.push(`Level 7 (words): ${getScoreText('flip-score', '0 / 12')}`);
+      lines.push(`Level 7 (sound check): ${getScoreText('pron-score', '0 / 5')}`);
+    } else if (scope === 'l8') {
+      lines.push(`Level 8 (idea cards): ${getScoreText('ct-score', '0 / 3')}`);
+      if (endPicked.length) lines.push(`My ending: ${endPrev.textContent}`);
+      const notes = getIdeaNotes();
+      if (notes.length) {
+        lines.push('Idea notes:');
+        notes.forEach(n => lines.push(n));
+      }
+    } else {
+      lines.push("Vlada's holiday quest — full report");
+      lines.push(`XP: ${xp} / 100`);
+      lines.push(`L1 (no -ed): ${getScoreText('l1-score', '0 / 8')}`);
+      lines.push(`L2 (clean V1): ${getScoreText('l2-score', '0 / 8')}`);
+      lines.push(`L3 (chocolate story): ${getScoreText('gap-score', 'not checked')}`);
+      lines.push(`L4 (bugs & tails): ${getScoreText('bug-score', '0 / 7')}`);
+      lines.push(`L5 (round 2): ${getScoreText('irr-score', '0 / 8')}`);
+      lines.push(`L6 (round 3): ${getScoreText('ch-score', '0 / 8')}`);
+      lines.push(`L7 (words): ${getScoreText('flip-score', '0 / 12')}`);
+      lines.push(`L7 (sound check): ${getScoreText('pron-score', '0 / 5')}`);
+      lines.push(`L8 (idea cards): ${getScoreText('ct-score', '0 / 3')}`);
+      if (endPicked.length) lines.push(`My ending: ${endPrev.textContent}`);
+      const notes = getIdeaNotes();
+      if (notes.length) {
+        lines.push('Idea notes:');
+        notes.forEach(n => lines.push(n));
+      }
+    }
+    return lines.join('\n');
+  }
+
+  document.querySelectorAll('[data-copy-lvl]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playTone('pop');
+      copyText(buildReport(btn.dataset.copyLvl));
+    });
+  });
+  document.getElementById('copy-all').addEventListener('click', () => { playTone('pop'); copyText(buildReport('all')); });
+  document.getElementById('report-close').addEventListener('click', () => {
+    document.getElementById('report-box').classList.add('hidden');
+  });
+
+  document.getElementById('finish-btn').addEventListener('click', () => {
+    playTone('win'); fireConfetti(true);
+    addXP('quest-win', 100 - xp, 'Quest complete!');
+    toast('Awesome work, Vlada!');
+  });
+})();
+</script>
+</body>
+</html>
