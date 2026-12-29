@@ -25,3 +25,12 @@ To publish, enable GitHub Pages for the branch and folder containing
 `index.html` (usually the root of `main`). All paths are relative for
 repository-subpath compatibility. These student folders are not private:
 content published by GitHub Pages is public.
+
+## Teacher deployment checklist
+
+- [ ] In **Settings → Actions → General → Workflow permissions**, select **Read
+  and write permissions** so the lesson-index workflow can commit `js/data.js`.
+- [ ] In **Settings → Pages**, confirm Pages is serving the `main` branch from
+  `/(root)`.
+- [ ] After adding a lesson, check that **Build lesson index** completes in the
+  Actions tab.
